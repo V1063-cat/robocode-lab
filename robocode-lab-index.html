@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="RoboCode Lab — practical ESP32, ESP32-S3 and ESP8266 robotics and IoT builds with wiring and code.">
+<title>RoboCode Lab | Build Something Awesome</title>
+<style>
+:root{--bg:#07111f;--panel:#101f32;--panel2:#142840;--text:#eaf3ff;--muted:#9eb2ca;--cyan:#55e6e0;--blue:#6c8cff;--line:#263b55}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 80% 0%,#163a55 0,transparent 32%),linear-gradient(140deg,#07111f,#091a2b 60%,#10172d);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+header{padding:26px max(5vw,20px) 70px;background:linear-gradient(90deg,#06101ddd,#0a2035cc),url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1800&q=85') center/cover;border-bottom:1px solid var(--line)}
+nav{display:flex;justify-content:space-between;align-items:center;gap:20px;max-width:1200px;margin:auto}.brand{font-weight:900;letter-spacing:.5px;font-size:1.2rem}.brand span{color:var(--cyan)}nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:.92rem}
+.hero{max-width:1200px;margin:65px auto 0}.tag{color:var(--cyan);font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:.75rem}.hero h1{font-size:clamp(2.5rem,6vw,5rem);line-height:1.02;margin:15px 0;max-width:850px}.hero h1 span{color:var(--cyan)}.hero p{max-width:680px;color:#c1d0e1;font-size:1.1rem;line-height:1.7}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}.btn{display:inline-block;padding:12px 18px;border-radius:10px;background:var(--cyan);color:#06131e;text-decoration:none;font-weight:850;border:0;cursor:pointer}.btn.alt{background:transparent;color:var(--text);border:1px solid #5a7897}
+main{max-width:1200px;margin:0 auto;padding:35px 20px 80px}.intro{display:flex;justify-content:space-between;gap:20px;align-items:end;flex-wrap:wrap}.intro h2{font-size:2rem;margin:0 0 8px}.intro p{color:var(--muted);margin:0}.tools{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0}.tools input,.tools select{background:#0c1a2b;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit}.tools input{flex:1;min-width:220px}.count{color:var(--muted);font-size:.9rem;margin:8px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.card{background:linear-gradient(160deg,#12253a,#0d1b2c);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 14px 35px #0002;display:flex;flex-direction:column;min-height:245px}.card .emoji{font-size:1.8rem}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.pill{font-size:.72rem;padding:5px 8px;border-radius:20px;background:#1d3852;color:#bde9f1}.card h3{font-size:1.15rem;margin:4px 0 8px}.card p{color:var(--muted);line-height:1.55;font-size:.92rem;margin:0 0 16px}.card button{margin-top:auto;align-self:flex-start}
+dialog{width:min(900px,94vw);max-height:88vh;overflow:auto;background:#0b1929;color:var(--text);border:1px solid #36516f;border-radius:18px;padding:0;box-shadow:0 25px 90px #000b}dialog::backdrop{background:#020812d9}.modal-head{padding:22px 24px;background:#12263b;position:sticky;top:0;display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:1px solid var(--line)}.modal-head h2{margin:0;font-size:1.3rem}.close{background:#203a55;color:white;border:0;border-radius:9px;padding:9px 12px;cursor:pointer}.modal-body{padding:22px 24px}.modal-body h3{color:var(--cyan);margin:24px 0 8px}.modal-body p,.modal-body li{color:#c2d1e0;line-height:1.65}.modal-body pre{white-space:pre;overflow:auto;background:#050d17;border:1px solid #233a53;border-radius:12px;padding:15px;color:#d5f4ed;font-size:.83rem;line-height:1.55}.copy{float:right;background:#24435e;color:#eaf3ff;border:0;padding:7px 10px;border-radius:8px;cursor:pointer}.warning{border-left:3px solid #e6b65b;background:#302817;padding:12px 14px;border-radius:8px;color:#f4dfb3;line-height:1.5;margin:15px 0}.footer{border-top:1px solid var(--line);padding:25px 20px;text-align:center;color:var(--muted);font-size:.85rem}
+@media(max-width:600px){nav a{margin-left:8px}.hero{margin-top:42px}.modal-body{padding:16px}.modal-head{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+<nav><div class="brand">ROBO<span>CODE</span> LAB</div><div><a href="#projects">Projects</a><a href="#safety">Build safely</a></div></nav>
+<section class="hero">
+<div class="tag">ESP32 • ESP32-S3 • ESP8266</div>
+<h1>Don't just code.<br><span>Build robots.</span></h1>
+<p>Hands-on robotics and IoT builds with practical parts lists, pin connections, build steps and starter firmware. Pick a project and turn your board into something useful.</p>
+<div class="hero-actions"><a class="btn" href="#projects">Explore projects ↓</a><a class="btn alt" href="#safety">Read safety notes</a></div>
+</section>
+</header>
+<main id="projects">
+<div class="intro"><div><h2>Project garage</h2><p>20 builds beyond the usual beginner examples.</p></div></div>
+<div class="tools"><input id="search" type="search" placeholder="Search robots, sensors, IoT…"><select id="board"><option value="all">All boards</option><option>ESP32</option><option>ESP32-S3</option><option>ESP8266</option><option>ESP32 / ESP8266</option></select><select id="level"><option value="all">All levels</option><option>Intermediate</option><option>Advanced</option></select></div>
+<div class="count" id="count"></div><section class="grid" id="grid"></section>
+<section id="safety" style="margin-top:50px"><h2>Build safely</h2><div class="warning">Use low-voltage DC electronics only. Never connect ESP boards to household mains. Motors and servos need suitable driver circuits and a correctly rated supply; do not power motors from GPIO pins. Check each module's voltage before wiring, and ask an experienced adult to check battery and power wiring before switching on.</div><p style="color:var(--muted);line-height:1.7">Pin names and libraries can vary between development boards. Check the exact board pinout and the library's current documentation before uploading. The examples are starting points; tune motor direction, sensor thresholds and network credentials for your hardware.</p></section>
+</main>
+<dialog id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" onclick="document.getElementById('modal').close()">Close ✕</button></div><div class="modal-body" id="modalBody"></div></dialog>
+<footer class="footer">ROBOCODE LAB • Learn by building • Replace example pins with pins confirmed for your exact board.</footer>
+<script>
+const projects = [
+{n:"Robo Soccer 4WD Bot",e:"⚽",b:"ESP32-S3",l:"Advanced",d:"A four-wheel robot controlled from a phone or laptop over Wi-Fi, with differential steering and a servo kicker.",parts:"ESP32-S3, dual H-bridge motor driver sized for motor stall current, 4 DC gear motors, suitable regulated servo supply, optional servo.",wire:"ESP32 GPIOs → driver IN1–IN4 and PWM/enable pins. Driver motor outputs → left and right motor groups. Servo signal → a PWM-capable GPIO; servo power → separate regulated supply. Join signal grounds. Do not connect motors directly to the board.",steps:"1. Test each motor channel with wheels lifted. 2. Confirm left/right direction. 3. Add a web controller with forward, reverse, left, right and stop. 4. Add a timed kicker action. 5. Test at low speed in a clear area.",code:`// ESP32 Arduino starter: Wi-Fi web control + dual H-bridge
+#include <WiFi.h>
+#include <WebServer.h>
+const char* ssid="YOUR_WIFI";
+const char* pass="YOUR_PASSWORD";
+WebServer server(80);
+const int IN1=6, IN2=7, IN3=8, IN4=9;
+void stopBot(){ digitalWrite(IN1,0); digitalWrite(IN2,0); digitalWrite(IN3,0); digitalWrite(IN4,0); }
+void drive(int a,int b,int c,int d){
+ digitalWrite(IN1,a); digitalWrite(IN2,b);
+ digitalWrite(IN3,c); digitalWrite(IN4,d);
+}
+void setup(){
+ pinMode(IN1,OUTPUT); pinMode(IN2,OUTPUT); pinMode(IN3,OUTPUT); pinMode(IN4,OUTPUT);
+ stopBot(); WiFi.begin(ssid,pass);
+ while(WiFi.status()!=WL_CONNECTED) delay(250);
+ server.on("/",[]{server.send(200,"text/html",
+ "<h2>Robo Soccer</h2><button onclick=\\"fetch('/f')\\">Forward</button>"
+ "<button onclick=\\"fetch('/l')\\">Left</button><button onclick=\\"fetch('/r')\\">Right</button>"
+ "<button onclick=\\"fetch('/s')\\">STOP</button>");});
+ server.on("/f",[]{drive(1,0,1,0);server.send(200,"text/plain","OK");});
+ server.on("/l",[]{drive(0,1,1,0);server.send(200,"text/plain","OK");});
+ server.on("/r",[]{drive(1,0,0,1);server.send(200,"text/plain","OK");});
+ server.on("/s",[]{stopBot();server.send(200,"text/plain","STOP");});
+ server.begin();
+}
+void loop(){server.handleClient();}`},
+{n:"ESP-NOW Twin Robot Remote",e:"📡",b:"ESP32",l:"Advanced",d:"Use two ESP32 boards to send joystick-style commands directly without a Wi-Fi router.",parts:"2× ESP32 boards, joystick module, motor driver, DC motors, suitable supplies.",wire:"Remote ESP32: joystick VRx→GPIO34, VRy→GPIO35, GND→GND, VCC per module rating. Robot ESP32: GPIOs→motor-driver logic inputs. Driver outputs→motors.",steps:"1. Upload receiver sketch to robot. 2. Read its MAC address from Serial Monitor. 3. Paste that address into transmitter sketch. 4. Pair and test with wheels lifted.",code:`// ESP32 receiver sketch (ESP-NOW)
+#include <WiFi.h>
+#include <esp_now.h>
+struct Packet { int x; int y; };
+Packet p;
+const int L1=16,L2=17,R1=18,R2=19;
+void stopMotors(){digitalWrite(L1,0);digitalWrite(L2,0);digitalWrite(R1,0);digitalWrite(R2,0);}
+void receive(const uint8_t*,const uint8_t* data,int len){
+ if(len!=sizeof(Packet)) return;
+ memcpy(&p,data,sizeof(p));
+ if(p.y>2200){digitalWrite(L1,1);digitalWrite(L2,0);digitalWrite(R1,1);digitalWrite(R2,0);}
+ else if(p.y<1800){digitalWrite(L1,0);digitalWrite(L2,1);digitalWrite(R1,0);digitalWrite(R2,1);}
+ else stopMotors();
+}
+void setup(){
+ Serial.begin(115200);
+ pinMode(L1,OUTPUT);pinMode(L2,OUTPUT);pinMode(R1,OUTPUT);pinMode(R2,OUTPUT);
+ WiFi.mode(WIFI_STA);
+ Serial.println(WiFi.macAddress());
+ if(esp_now_init()==ESP_OK) esp_now_register_recv_cb(receive);
+}
+void loop(){delay(20);}`},
+{n:"ESP32-S3 Robotic Arm",e:"🦾",b:"ESP32-S3",l:"Intermediate",d:"A multi-servo arm that can pick up lightweight foam objects and replay simple positions.",parts:"ESP32-S3, 3–4 hobby servos, arm frame, external regulated servo supply.",wire:"Servo signal wires → separate PWM-capable GPIOs. Servo red wires → regulated supply matching servo rating; brown/black → supply GND. ESP32 GND → same GND. Never power several servos from the 3.3V pin.",steps:"1. Assemble the arm with servos centered. 2. Test one joint at a time. 3. Set safe angle limits. 4. Add preset positions. 5. Use only lightweight objects.",code:`#include <ESP32Servo.h>
+Servo base, shoulder, elbow, gripper;
+void setup(){
+ base.attach(4); shoulder.attach(5); elbow.attach(6); gripper.attach(7);
+ base.write(90); shoulder.write(90); elbow.write(90); gripper.write(35);
+}
+void loop(){
+ // Slow, gentle demo sequence. Adjust limits for your mechanism.
+ base.write(70); delay(500);
+ shoulder.write(110); delay(500);
+ elbow.write(65); delay(500);
+ gripper.write(65); delay(500);
+ gripper.write(35); delay(500);
+ base.write(90); shoulder.write(90); elbow.write(90); delay(1000);
+}`},
+{n:"Autonomous Maze Explorer",e:"🧭",b:"ESP32",l:"Advanced",d:"A small rover that follows a wall using distance measurements and makes simple maze decisions.",parts:"ESP32, 2-motor driver, 2 DC gear motors, front and side distance sensors.",wire:"Distance sensor signal pins → GPIOs. If using ultrasonic modules, check echo voltage and use a safe level shifter/divider where required. Motor driver inputs → GPIOs; motors → driver outputs.",steps:"1. Verify distance readings. 2. Set a safe stop distance. 3. Tune left-wall/right-wall behaviour. 4. Test in a cardboard maze at low speed.",code:`// Core decision logic; call with measured distances in cm
+const int STOP_CM=15, WALL_CM=22;
+void choosePath(float front,float right,float left){
+ if(front>STOP_CM && right>WALL_CM) { /* turn right then forward */ }
+ else if(front>STOP_CM) { /* move forward */ }
+ else if(left>WALL_CM) { /* turn left */ }
+ else { /* reverse briefly, then turn around */ }
+}
+// Keep motor-control functions separate and test each direction first.`},
+{n:"Smart Greenhouse Controller",e:"🌱",b:"ESP32",l:"Intermediate",d:"Monitor soil moisture, temperature and humidity, then control a small low-voltage pump through a suitable driver.",parts:"ESP32, capacitive soil sensor, temperature/humidity sensor, logic-level MOSFET driver module, low-voltage pump.",wire:"Soil sensor AO→GPIO34; temperature sensor data→GPIO4; driver input→GPIO16. Pump power goes through the rated driver, not the GPIO. Keep water away from electronics.",steps:"1. Calibrate dry and damp soil readings. 2. Display sensor values. 3. Add a moisture threshold and hysteresis. 4. Test pump control with water safely contained.",code:`const int SOIL=34, PUMP=16;
+int dryValue=3000, wetValue=1300;
+void setup(){Serial.begin(115200);pinMode(PUMP,OUTPUT);digitalWrite(PUMP,LOW);}
+void loop(){
+ int raw=analogRead(SOIL);
+ int moisture=map(raw,dryValue,wetValue,0,100);
+ moisture=constrain(moisture,0,100);
+ Serial.printf("Moisture: %d%%\\n",moisture);
+ digitalWrite(PUMP, moisture<35 ? HIGH : LOW);
+ delay(1500);
+}`},
+{n:"Wi-Fi Rover Control Panel",e:"🕹️",b:"ESP32 / ESP8266",l:"Intermediate",d:"A responsive browser remote with direction buttons, speed slider and a big emergency stop.",parts:"ESP32 or ESP8266, dual motor driver, two DC motors, battery and regulator appropriate to the board.",wire:"Four GPIO outputs → motor-driver IN pins; PWM-capable GPIOs → enable pins. Driver outputs → motors. Common ground. Confirm pins are valid for your board.",steps:"1. Connect board to your Wi-Fi. 2. Serve a mobile-friendly control page. 3. Add stop-on-timeout logic. 4. Test on a stand before floor driving.",code:`// ESP8266 web server mini example
+#include <ESP8266WiFi.h>
+#include <ESP8266WebServer.h>
+const char* ssid="YOUR_WIFI"; const char* pass="YOUR_PASSWORD";
+ESP8266WebServer server(80);
+const int A= D1, B= D2, C= D5, D= D6;
+void stopAll(){digitalWrite(A,0);digitalWrite(B,0);digitalWrite(C,0);digitalWrite(D,0);}
+void setup(){
+ pinMode(A,OUTPUT);pinMode(B,OUTPUT);pinMode(C,OUTPUT);pinMode(D,OUTPUT);stopAll();
+ WiFi.begin(ssid,pass);while(WiFi.status()!=WL_CONNECTED)delay(300);
+ server.on("/",[]{server.send(200,"text/html","<h1>Rover</h1><a href='/f'>Forward</a> | <a href='/s'>STOP</a>");});
+ server.on("/f",[]{digitalWrite(A,1);digitalWrite(B,0);digitalWrite(C,1);digitalWrite(D,0);server.send(200,"text/plain","OK");});
+ server.on("/s",[]{stopAll();server.send(200,"text/plain","Stopped");});
+ server.begin();
+}
+void loop(){server.handleClient();}`},
+{n:"ESP32-S3 Camera Rover (Own Test Course)",e:"📷",b:"ESP32-S3",l:"Advanced",d:"Stream a camera view from a rover on a private test course. This entry is for learning camera streaming, not monitoring people.",parts:"ESP32-S3 camera board with supported sensor, motor driver, 2 motors, regulated supplies.",wire:"Use the exact camera pin map for your board variant. Motor-driver logic pins connect to free GPIOs only after checking the camera pin assignments. Do not assume example pins fit every S3 camera board.",steps:"1. Run the board camera example while stationary. 2. Confirm the camera works. 3. Add motor control using unused pins. 4. Keep streaming on a private test course.",code:`// Start from the CameraWebServer example bundled with
+// the Espressif ESP32 board package.
+// Select the exact camera model in its camera_pins.h file.
+// Add motor control only on GPIOs confirmed unused by your board.
+// Do not copy a pin map from a different ESP32-S3 camera board.`},
+{n:"Bluetooth Gamepad Rover",e:"🎮",b:"ESP32",l:"Advanced",d:"Drive a rover using a compatible Bluetooth gamepad library and mapped joystick axes.",parts:"ESP32, supported BLE gamepad/controller library, motor driver, two motors.",wire:"Motor driver IN pins→four GPIOs; PWM/enable pins→PWM-capable GPIOs. Motors→driver outputs. Gamepad communicates wirelessly.",steps:"1. Install the chosen library from its official repository. 2. Run its controller example. 3. Print joystick values. 4. Map values to motor speed and add a dead zone.",code:`// Controller library APIs differ by library/version.
+// First compile and run the library's own gamepad example.
+// Then map its axis values to a signed motor command:
+// int throttle = map(axisY, 0, 255, -255, 255);
+// int steering = map(axisX, 0, 255, -120, 120);
+// int left = constrain(throttle + steering, -255, 255);
+// int right = constrain(throttle - steering, -255, 255);
+// Use a motor-driver library or PWM outputs to apply left/right.`},
+{n:"ESP-NOW Wireless Scoreboard",e:"🏁",b:"ESP32",l:"Intermediate",d:"A wireless scoreboard for robot games, with a sender button box and a receiver display.",parts:"2× ESP32, OLED display, push buttons, jumper wires.",wire:"Sender buttons: one side→GND, other side→GPIOs using INPUT_PULLUP. Receiver OLED: SDA/SCL→I2C pins for your board; verify display voltage.",steps:"1. Test OLED. 2. Pair ESP-NOW boards. 3. Send score increments. 4. Add reset confirmation and display update.",code:`// Sender-side packet concept
+#include <WiFi.h>
+#include <esp_now.h>
+struct ScorePacket { uint8_t home; uint8_t away; };
+ScorePacket score={0,0};
+// In your button handler, increment score.home or score.away,
+// then call esp_now_send(receiverMac,(uint8_t*)&score,sizeof(score));
+// Receiver displays the received values on its OLED.`},
+{n:"Smart Parking Distance Display",e:"🚗",b:"ESP32 / ESP8266",l:"Intermediate",d:"A desk-scale parking assistant that shows distance and gives a gentle buzzer alert.",parts:"ESP32/ESP8266, ultrasonic distance sensor, small buzzer module, OLED optional.",wire:"TRIG→GPIO5; ECHO→GPIO18 on ESP32 (or a suitable ESP8266 pin). Ensure echo voltage is safe for the board. Buzzer module input→GPIO19.",steps:"1. Measure distance in Serial Monitor. 2. Add averaging. 3. Set alert bands. 4. Test with a stationary object.",code:`const int TRIG=5,ECHO=18,BUZZ=19;
+void setup(){Serial.begin(115200);pinMode(TRIG,OUTPUT);pinMode(ECHO,INPUT);pinMode(BUZZ,OUTPUT);}
+void loop(){
+ digitalWrite(TRIG,LOW);delayMicroseconds(3);
+ digitalWrite(TRIG,HIGH);delayMicroseconds(10);digitalWrite(TRIG,LOW);
+ unsigned long t=pulseIn(ECHO,HIGH,25000);
+ float cm=t*0.0343/2.0;
+ Serial.println(cm);
+ digitalWrite(BUZZ,(cm>0 && cm<20)?HIGH:LOW);
+ delay(100);
+}`},
+{n:"Line-Following Speed Bot",e:"🏎️",b:"ESP32",l:"Intermediate",d:"A fast line follower with multiple reflectance sensors and proportional steering.",parts:"ESP32, 3–5 reflectance sensors, dual motor driver, 2 motors, chassis.",wire:"Sensor outputs→ADC-capable GPIOs. Motor driver logic→GPIOs. Motors→driver outputs. Power sensors according to their specifications.",steps:"1. Read all sensors over white and black surfaces. 2. Calibrate thresholds. 3. Compute line position. 4. Tune proportional steering at low speed.",code:`// Example for 3 digital line sensors
+const int L=32,C=33,R=34;
+void setup(){Serial.begin(115200);pinMode(L,INPUT);pinMode(C,INPUT);pinMode(R,INPUT);}
+void loop(){
+ int l=digitalRead(L), c=digitalRead(C), r=digitalRead(R);
+ if(c==LOW){/* both motors forward */}
+ else if(l==LOW){/* steer left gently */}
+ else if(r==LOW){/* steer right gently */}
+ else {/* line lost: stop and search slowly */}
+ delay(5);
+}`},
+{n:"ESP32 Weather Station",e:"🌦️",b:"ESP32",l:"Intermediate",d:"A Wi-Fi weather display that reads temperature, humidity and pressure from a sensor.",parts:"ESP32, BME280 sensor, OLED display (optional).",wire:"BME280 SDA→GPIO21, SCL→GPIO22 on a common ESP32 DevKit; VIN to module-supported voltage; GND→GND. Verify your board's I2C pins.",steps:"1. Install Adafruit BME280 and Unified Sensor libraries. 2. Run the sensor test. 3. Format values. 4. Publish to a local web page.",code:`#include <Wire.h>
+#include <Adafruit_Sensor.h>
+#include <Adafruit_BME280.h>
+Adafruit_BME280 bme;
+void setup(){
+ Serial.begin(115200);
+ if(!bme.begin(0x76)){Serial.println("Check BME280 wiring/address");while(1)delay(10);}
+}
+void loop(){
+ Serial.printf("Temp %.1f C | Humidity %.1f%% | Pressure %.0f hPa\\n",
+ bme.readTemperature(),bme.readHumidity(),bme.readPressure()/100.0F);
+ delay(2000);
+}`},
+{n:"RFID Workshop Check-in",e:"🪪",b:"ESP32",l:"Intermediate",d:"A local workshop check-in demo that reads permitted test cards and logs IDs to Serial.",parts:"ESP32, MFRC522 RFID reader, test cards.",wire:"MFRC522 uses SPI: SDA/SS→GPIO5, SCK→18, MOSI→23, MISO→19, RST→22 on a common ESP32 DevKit. Reader is 3.3V only.",steps:"1. Install MFRC522 library. 2. Run its read example. 3. Use only cards you own or have permission to test. 4. Store demo IDs locally; don't treat card UID as secure authentication.",code:`#include <SPI.h>
+#include <MFRC522.h>
+#define SS_PIN 5
+#define RST_PIN 22
+MFRC522 rfid(SS_PIN,RST_PIN);
+void setup(){Serial.begin(115200);SPI.begin();rfid.PCD_Init();}
+void loop(){
+ if(!rfid.PICC_IsNewCardPresent() || !rfid.PICC_ReadCardSerial()) return;
+ Serial.print("Demo card UID: ");
+ for(byte i=0;i<rfid.uid.size;i++){Serial.printf("%02X",rfid.uid.uidByte[i]);Serial.print(" ");}
+ Serial.println();rfid.PICC_HaltA();
+}`},
+{n:"MQTT Smart Room Dashboard",e:"🏠",b:"ESP32 / ESP8266",l:"Advanced",d:"Publish sensor readings to an MQTT broker and receive simple LED or relay-module commands.",parts:"ESP32/ESP8266, sensor, LED module, MQTT broker on a trusted network.",wire:"Sensor output→appropriate GPIO. LED module input→GPIO through its specified interface. Use a certified low-voltage module; no mains switching in this learning build.",steps:"1. Install PubSubClient. 2. Connect to Wi-Fi. 3. Publish a sensor topic. 4. Subscribe to a command topic. 5. Add reconnect handling.",code:`#include <WiFi.h>
+#include <PubSubClient.h>
+WiFiClient net; PubSubClient mqtt(net);
+const char* ssid="YOUR_WIFI"; const char* pass="YOUR_PASSWORD";
+const char* broker="BROKER_IP";
+void setup(){
+ Serial.begin(115200);WiFi.begin(ssid,pass);
+ while(WiFi.status()!=WL_CONNECTED)delay(300);
+ mqtt.setServer(broker,1883);
+}
+void loop(){
+ if(!mqtt.connected()){
+  while(!mqtt.connected()) mqtt.connect("RoboCodeNode");
+ }
+ mqtt.loop();
+ static unsigned long last=0;
+ if(millis()-last>3000){last=millis();mqtt.publish("robocode/room/temp","25.0");}
+}`},
+{n:"Pan-Tilt Sensor Scanner",e:"🔭",b:"ESP32-S3",l:"Intermediate",d:"Sweep a distance sensor across a small area using two servos and plot the readings.",parts:"ESP32-S3, two servos, distance sensor, stable bracket.",wire:"Servo signals→two free PWM GPIOs. Servo power→regulated supply rated for both servos; common GND. Sensor pins→GPIOs; check echo level.",steps:"1. Center both servos. 2. Sweep one axis slowly. 3. Record distance readings. 4. Add a simple browser plot.",code:`#include <ESP32Servo.h>
+Servo pan,tilt;
+void setup(){Serial.begin(115200);pan.attach(4);tilt.attach(5);}
+void loop(){
+ for(int a=30;a<=150;a+=5){pan.write(a);delay(80);Serial.printf("pan=%d\\n",a);}
+ for(int a=150;a>=30;a-=5){pan.write(a);delay(80);Serial.printf("pan=%d\\n",a);}
+}`},
+{n:"Mini Conveyor Sorter",e:"📦",b:"ESP32",l:"Advanced",d:"A tabletop conveyor that detects an object and diverts it with a servo gate.",parts:"ESP32, low-voltage geared motor with driver, IR break-beam sensor, servo gate, safe belt mechanism.",wire:"Motor→driver output; driver logic→GPIOs. Sensor digital output→GPIO27. Servo signal→GPIO14 and separate regulated servo supply; common GND.",steps:"1. Test sensor detection. 2. Run conveyor slowly. 3. Trigger the gate after a delay. 4. Add a stop button and jam timeout.",code:`#include <ESP32Servo.h>
+const int SENSOR=27, MOTOR_A=16, MOTOR_B=17;
+Servo gate;
+void setup(){
+ pinMode(SENSOR,INPUT_PULLUP);pinMode(MOTOR_A,OUTPUT);pinMode(MOTOR_B,OUTPUT);
+ gate.attach(14);gate.write(20);
+ digitalWrite(MOTOR_A,HIGH);digitalWrite(MOTOR_B,LOW);
+}
+void loop(){
+ if(digitalRead(SENSOR)==LOW){
+  delay(250);gate.write(85);delay(500);gate.write(20);delay(300);
+ }
+}`},
+{n:"ESP32 BLE Sensor Beacon",e:"📶",b:"ESP32",l:"Intermediate",d:"Broadcast a simple sensor value over Bluetooth Low Energy for a nearby phone app to read.",parts:"ESP32, analog sensor or potentiometer, BLE scanner app.",wire:"Sensor output→GPIO34; sensor supply and ground according to its rating. Keep analog voltage within the ESP32 ADC range.",steps:"1. Read the sensor. 2. Start a BLE service. 3. Expose a read-only characteristic. 4. Scan with your phone and verify updates.",code:`// BLE APIs vary with the ESP32 Arduino core version.
+// Start with the BLE_server example included with your installed
+// ESP32 board package, then update a characteristic with your
+// sensor reading. Keep the characteristic read-only for this demo.`},
+{n:"Self-Balancing Bot (Simulation First)",e:"⚖️",b:"ESP32",l:"Advanced",d:"Explore PID control and an IMU using a virtual model or a secured test rig before any free-running robot.",parts:"ESP32, IMU module, motor driver, two matched motors, rigid frame, safe test stand.",wire:"IMU SDA/SCL→I2C pins. Motor driver logic→GPIOs. Motors→driver. Supply must match motor and driver ratings; keep wheels clear during initial tests.",steps:"1. Read pitch angle from the IMU. 2. Plot angle and gyro values. 3. Tune PID in simulation. 4. Only test physical hardware on a stable stand with an experienced adult.",code:`// PID control concept (not a ready-to-run balancing firmware)
+float targetAngle=0, kp=18, ki=0.2, kd=0.8;
+float integral=0, previousError=0;
+float pid(float angle,float dt){
+ float error=targetAngle-angle;
+ integral += error*dt;
+ float derivative=(error-previousError)/dt;
+ previousError=error;
+ return kp*error + ki*integral + kd*derivative;
+}
+// Add IMU calibration, output limits, motor deadband and fail-safe cutoff.`},
+{n:"Smart Desk Focus Timer",e:"⏱️",b:"ESP8266",l:"Intermediate",d:"A Wi-Fi timer with a browser dashboard, progress display and a gentle end-of-session alert.",parts:"NodeMCU ESP8266, OLED display optional, buzzer module.",wire:"OLED I2C: SDA→D2, SCL→D1 on NodeMCU. Buzzer module input→D5. Check module voltage and pin current.",steps:"1. Start a local web server. 2. Add start/pause/reset routes. 3. Track time with millis(). 4. Display remaining time.",code:`unsigned long startAt=0; bool running=false;
+const unsigned long SESSION=25UL*60UL*1000UL;
+void setup(){Serial.begin(115200);}
+void loop(){
+ if(running){
+  unsigned long elapsed=millis()-startAt;
+  unsigned long left=elapsed>=SESSION?0:SESSION-elapsed;
+  Serial.printf("Remaining: %lu seconds\\n",left/1000);
+  if(left==0) running=false;
+ }
+ delay(1000);
+}
+// Set startAt=millis() and running=true when Start is pressed.
+// Use millis() rather than delay() for a responsive web interface.`},
+{n:"ESP32 Multi-Sensor Data Logger",e:"📊",b:"ESP32",l:"Intermediate",d:"Log temperature, light and motion events to a microSD card with timestamps since boot.",parts:"ESP32, microSD SPI module, temperature sensor, light sensor, PIR module.",wire:"microSD SPI: CS→GPIO5, SCK→18, MISO→19, MOSI→23. Sensors→GPIOs appropriate to their output type. Use a 3.3V-compatible SD module.",steps:"1. Test SD card initialization. 2. Read each sensor. 3. Append CSV rows. 4. Remove card only after closing the file.",code:`#include <SPI.h>
+#include <SD.h>
+const int CS=5, LIGHT=34, PIR=27;
+void setup(){
+ Serial.begin(115200);pinMode(PIR,INPUT);
+ if(!SD.begin(CS)){Serial.println("SD init failed");while(1)delay(10);}
+ if(!SD.exists("/log.csv")){File f=SD.open("/log.csv",FILE_WRITE);f.println("ms,light,motion");f.close();}
+}
+void loop(){
+ File f=SD.open("/log.csv",FILE_APPEND);
+ if(f){f.printf("%lu,%d,%d\\n",millis(),analogRead(LIGHT),digitalRead(PIR));f.close();}
+ delay(1000);
+}`},
+{n:"Soccer Goal Line Sensor",e:"🥅",b:"ESP32 / ESP8266",l:"Intermediate",d:"A practice goal detector that uses a break-beam sensor to count when a ball passes the goal line.",parts:"ESP32/ESP8266, IR break-beam sensor pair, OLED or serial monitor.",wire:"Receiver digital output→GPIO27 on ESP32 (or a free digital pin on ESP8266). Power the sensor according to its module rating.",steps:"1. Align emitter and receiver across a small goal. 2. Check idle logic level. 3. Debounce interruptions. 4. Display score and add manual reset.",code:`const int BEAM=27;
+unsigned int goals=0; bool wasBlocked=false;
+void setup(){Serial.begin(115200);pinMode(BEAM,INPUT_PULLUP);}
+void loop(){
+ bool blocked=(digitalRead(BEAM)==LOW);
+ if(blocked && !wasBlocked){goals++;Serial.printf("GOAL! Score: %u\\n",goals);delay(180);}
+ wasBlocked=blocked;
+ delay(10);
+}`},
+{n:"Wi-Fi Sensor Web API",e:"🌐",b:"ESP32 / ESP8266",l:"Intermediate",d:"Expose sensor values as JSON so a separate dashboard can read them from your local network.",parts:"ESP32 or ESP8266, analog sensor, Wi-Fi router.",wire:"Sensor analog output→ADC input within the board's voltage range. ESP8266 has a single A0 input with board-specific scaling.",steps:"1. Connect to Wi-Fi. 2. Add a /api endpoint. 3. Return JSON. 4. Fetch it from a local dashboard.",code:`// ESP32 example
+#include <WiFi.h>
+#include <WebServer.h>
+WebServer server(80);
+const char* ssid="YOUR_WIFI"; const char* pass="YOUR_PASSWORD";
+void setup(){
+ Serial.begin(115200);WiFi.begin(ssid,pass);
+ while(WiFi.status()!=WL_CONNECTED)delay(250);
+ server.on("/api",[]{String json="{\\"adc\\":"+String(analogRead(34))+"}";
+ server.send(200,"application/json",json);});
+ server.begin();
+}
+void loop(){server.handleClient();}`}
+];
+const grid=document.getElementById('grid'), search=document.getElementById('search'), board=document.getElementById('board'), level=document.getElementById('level'), count=document.getElementById('count');
+function render(){
+ const q=search.value.toLowerCase(), b=board.value, l=level.value;
+ const list=projects.filter(p=>(p.n+' '+p.d+' '+p.parts+' '+p.b).toLowerCase().includes(q)&&(b==='all'||p.b===b)&&(l==='all'||p.l===l));
+ count.textContent=`Showing ${list.length} of ${projects.length} projects`;
+ grid.innerHTML=list.map(p=>`<article class="card"><div class="emoji">${p.e}</div><div class="meta"><span class="pill">${p.b}</span><span class="pill">${p.l}</span></div><h3>${p.n}</h3><p>${p.d}</p><button class="btn" onclick="openProject(${projects.indexOf(p)})">Open build →</button></article>`).join('');
+}
+function esc(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+function openProject(i){
+ const p=projects[i], body=document.getElementById('modalBody');
+ document.getElementById('modalTitle').textContent=p.e+' '+p.n;
+ body.innerHTML=`<p>${esc(p.d)}</p><h3>Parts required</h3><p>${esc(p.parts)}</p><h3>Wiring overview</h3><p>${esc(p.wire)}</p><h3>Build steps</h3><p>${esc(p.steps)}</p><h3>Starter code / logic</h3><button class="copy" onclick="copyCode(${i})">Copy code</button><pre><code>${esc(p.code)}</code></pre><div class="warning">Before powering up: check the exact board pinout, module voltage and driver current rating. This is a learning starter, not a guarantee that every hardware variant is wired identically.</div>`;
+ document.getElementById('modal').showModal();
+}
+function copyCode(i){navigator.clipboard.writeText(projects[i].code).then(()=>alert('Code copied!')).catch(()=>alert('Copy was blocked by your browser. Select the code and copy it manually.'))}
+search.addEventListener('input',render);board.addEventListener('change',render);level.addEventListener('change',render);render();
+</script>
+</body></html>
