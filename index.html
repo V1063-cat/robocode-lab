@@ -1,0 +1,601 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoboCode Lab | Robotics Library</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ color:#eaf2ff;
+ background:
+ linear-gradient(rgba(4,12,27,.91),rgba(4,12,27,.96)),
+ url("https://images.unsplash.com/photo-1518770660439-4636190af475");
+ background-size:cover;
+ background-position:center;
+ background-attachment:fixed;
+}
+header{
+ text-align:center;padding:55px 15px 35px;
+ background:linear-gradient(120deg,#071a35,#092c48);
+ border-bottom:2px solid #00d9ff;
+}
+header h1{font-size:38px;color:#00d9ff;margin:0}
+header p{color:#c4d5e8}
+.container{max-width:1100px;margin:auto;padding:20px}
+.search{
+ width:100%;padding:15px;border-radius:10px;
+ border:1px solid #00d9ff;background:#10243b;
+ color:white;font-size:16px;margin-bottom:15px
+}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
+button{
+ cursor:pointer;border:0;border-radius:8px;padding:10px 15px;
+ background:#00bde5;color:#001321;font-weight:bold
+}
+button:hover{background:#69e9ff}
+.card{
+ background:rgba(13,31,52,.96);
+ border:1px solid #24516b;border-radius:13px;
+ padding:20px;margin-bottom:16px;
+}
+.card h2{color:#00d9ff;margin-top:0}
+.tag{font-size:12px;color:#a8eaff}
+details{margin-top:12px}
+summary{cursor:pointer;color:#65e7ff;font-weight:bold;padding:8px 0}
+pre{
+ white-space:pre-wrap;overflow-x:auto;
+ background:#030b16;color:#b8f6d2;
+ padding:15px;border-radius:9px;font-size:13px;
+ border:1px solid #29465c
+}
+.wiring{color:#d2e8ff;line-height:1.7}
+.copy{margin-top:8px}
+footer{text-align:center;padding:30px;color:#9db5ca}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>⚡ ROBOCODE LAB</h1>
+<p>20+ Arduino Robotics Projects | ESP32-S3 | ESP32 | ESP8266</p>
+<p>Learn • Build • Program • Create</p>
+</header>
+
+<div class="container">
+
+<input id="search" class="search"
+placeholder="Search projects, sensors or boards..."
+oninput="render()">
+
+<div class="filters">
+<button onclick="filterBoard('All')">All boards</button>
+<button onclick="filterBoard('ESP32-S3')">ESP32-S3</button>
+<button onclick="filterBoard('ESP32')">ESP32</button>
+<button onclick="filterBoard('ESP8266')">ESP8266</button>
+</div>
+
+<div id="projects"></div>
+
+</div>
+
+<footer>
+ROBOCODE LAB © 2026 | Built for robotics learners
+</footer>
+
+<script>
+const projects = [
+
+{
+name:"LED Blinking",
+board:"All",
+parts:"LED, 220Ω resistor",
+wiring:"LED anode → GPIO 2 through resistor. Cathode → GND.",
+instructions:"Upload the sketch. The LED turns on and off every second.",
+code:`void setup() {
+  pinMode(2, OUTPUT);
+}
+void loop() {
+  digitalWrite(2, HIGH);
+  delay(1000);
+  digitalWrite(2, LOW);
+  delay(1000);
+}`
+},
+
+{
+name:"Push Button LED",
+board:"ESP32",
+parts:"Push button, LED, resistor",
+wiring:"Button between GPIO 18 and GND. LED on GPIO 2 through resistor.",
+instructions:"Press the button to turn on the LED. Uses the internal pull-up.",
+code:`void setup() {
+  pinMode(18, INPUT_PULLUP);
+  pinMode(2, OUTPUT);
+}
+void loop() {
+  digitalWrite(2, digitalRead(18) == LOW);
+}`
+},
+
+{
+name:"PWM LED Dimmer",
+board:"ESP32",
+parts:"LED, 220Ω resistor",
+wiring:"LED anode through resistor → GPIO 2. Cathode → GND.",
+instructions:"The LED brightness gradually increases and decreases.",
+code:`void setup() {
+  ledcAttach(2, 5000, 8);
+}
+void loop() {
+  for(int i=0;i<=255;i++){
+    ledcWrite(2,i);
+    delay(10);
+  }
+  for(int i=255;i>=0;i--){
+    ledcWrite(2,i);
+    delay(10);
+  }
+}`
+},
+
+{
+name:"Servo Motor",
+board:"ESP32",
+parts:"Servo, regulated 5V supply",
+wiring:"Servo signal → GPIO 18. Red → regulated 5V. Brown/black → GND. Common ground required.",
+instructions:"Install ESP32Servo. Test the servo without a mechanical load.",
+code:`#include <ESP32Servo.h>
+Servo myServo;
+
+void setup(){
+  myServo.attach(18);
+}
+void loop(){
+  myServo.write(0);
+  delay(1000);
+  myServo.write(90);
+  delay(1000);
+  myServo.write(180);
+  delay(1000);
+}`
+},
+
+{
+name:"Ultrasonic Distance Sensor",
+board:"ESP32",
+parts:"HC-SR04",
+wiring:"TRIG → GPIO 5. ECHO → GPIO 18 through a suitable voltage divider. VCC → 5V, GND → GND.",
+instructions:"The Serial Monitor displays the measured distance. Protect the ESP32 input from 5V ECHO.",
+code:`#define TRIG 5
+#define ECHO 18
+void setup(){
+  Serial.begin(115200);
+  pinMode(TRIG,OUTPUT);
+  pinMode(ECHO,INPUT);
+}
+void loop(){
+  digitalWrite(TRIG,LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG,HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG,LOW);
+  long t=pulseIn(ECHO,HIGH,30000);
+  Serial.println(t*0.0343/2);
+  delay(200);
+}`
+},
+
+{
+name:"ESP32 Wi-Fi Scanner",
+board:"ESP32",
+parts:"ESP32 board",
+wiring:"No external wiring.",
+instructions:"Upload and open Serial Monitor at 115200 baud.",
+code:`#include <WiFi.h>
+void setup(){
+ Serial.begin(115200);
+ WiFi.mode(WIFI_STA);
+ WiFi.disconnect();
+ delay(100);
+}
+void loop(){
+ int n=WiFi.scanNetworks();
+ for(int i=0;i<n;i++){
+   Serial.println(WiFi.SSID(i));
+ }
+ delay(5000);
+}`
+},
+
+{
+name:"ESP32 Web LED",
+board:"ESP32",
+parts:"LED, resistor",
+wiring:"LED → GPIO 2 through resistor. Board and laptop connect to the same Wi-Fi.",
+instructions:"Replace the Wi-Fi name and password. Open the IP printed in Serial Monitor.",
+code:`#include <WiFi.h>
+#include <WebServer.h>
+const char* ssid="YOUR_WIFI";
+const char* pass="YOUR_PASSWORD";
+WebServer server(80);
+void setup(){
+ pinMode(2,OUTPUT);
+ WiFi.begin(ssid,pass);
+ while(WiFi.status()!=WL_CONNECTED) delay(300);
+ server.on("/on",[]{digitalWrite(2,HIGH);server.send(200,"text/plain","ON");});
+ server.on("/off",[]{digitalWrite(2,LOW);server.send(200,"text/plain","OFF");});
+ server.begin();
+ Serial.begin(115200);
+ Serial.println(WiFi.localIP());
+}
+void loop(){server.handleClient();}`
+},
+
+{
+name:"ESP32 Bluetooth Serial",
+board:"ESP32",
+parts:"ESP32 board",
+wiring:"No external wiring. Classic Bluetooth example is for original ESP32, not ESP32-S3.",
+instructions:"Pair with the board and use a Bluetooth serial terminal.",
+code:`#include "BluetoothSerial.h"
+BluetoothSerial BT;
+void setup(){
+ Serial.begin(115200);
+ BT.begin("ROBO_BT");
+}
+void loop(){
+ if(BT.available()){
+  char c=BT.read();
+  Serial.write(c);
+ }
+}`
+},
+
+{
+name:"ESP32-S3 BLE Scanner",
+board:"ESP32-S3",
+parts:"ESP32-S3 board",
+wiring:"No external wiring.",
+instructions:"Install the ESP32 BLE Arduino library if needed. Open Serial Monitor.",
+code:`#include <BLEDevice.h>
+void setup(){
+ Serial.begin(115200);
+ BLEDevice::init("RoboScanner");
+ Serial.println("BLE ready");
+}
+void loop(){
+ Serial.println("BLE device initialized");
+ delay(2000);
+}`
+},
+
+{
+name:"ESP32-S3 Servo",
+board:"ESP32-S3",
+parts:"Servo, regulated 5V supply",
+wiring:"Signal → GPIO 10. Red → regulated 5V. Brown → GND. Common ground.",
+instructions:"Install ESP32Servo. Do not power the servo from 3.3V.",
+code:`#include <ESP32Servo.h>
+Servo s;
+void setup(){s.attach(10);}
+void loop(){
+ s.write(20);delay(1000);
+ s.write(90);delay(1000);
+ s.write(150);delay(1000);
+}`
+},
+
+{
+name:"ESP32-S3 OLED Display",
+board:"ESP32-S3",
+parts:"I2C OLED display",
+wiring:"SDA → GPIO 8, SCL → GPIO 9, VCC → suitable supply, GND → GND. Check your board pin availability.",
+instructions:"Install Adafruit SSD1306 and Adafruit GFX libraries.",
+code:`#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+Adafruit_SSD1306 display(128,64,&Wire,-1);
+void setup(){
+ Wire.begin(8,9);
+ display.begin(SSD1306_SWITCHCAPVCC,0x3C);
+ display.clearDisplay();
+ display.setTextSize(2);
+ display.setTextColor(WHITE);
+ display.setCursor(0,20);
+ display.println("ROBOT!");
+ display.display();
+}
+void loop(){}`
+},
+
+{
+name:"ESP32-S3 Buzzer",
+board:"ESP32-S3",
+parts:"Passive buzzer",
+wiring:"Buzzer signal → GPIO 12, GND → GND. Use a driver if required by the buzzer.",
+instructions:"Upload to play a repeating tone.",
+code:`void setup(){}
+void loop(){
+ tone(12,1000,300);
+ delay(500);
+ tone(12,1500,300);
+ delay(500);
+}`
+},
+
+{
+name:"ESP8266 LED Blink",
+board:"ESP8266",
+parts:"LED, resistor",
+wiring:"LED anode through resistor → D1. Cathode → GND.",
+instructions:"Select NodeMCU 1.0 (ESP-12E Module).",
+code:`void setup(){
+ pinMode(D1,OUTPUT);
+}
+void loop(){
+ digitalWrite(D1,HIGH);
+ delay(1000);
+ digitalWrite(D1,LOW);
+ delay(1000);
+}`
+},
+
+{
+name:"ESP8266 Wi-Fi Scanner",
+board:"ESP8266",
+parts:"NodeMCU ESP8266",
+wiring:"No external wiring.",
+instructions:"Open Serial Monitor at 115200 baud.",
+code:`#include <ESP8266WiFi.h>
+void setup(){
+ Serial.begin(115200);
+ WiFi.mode(WIFI_STA);
+ WiFi.disconnect();
+}
+void loop(){
+ int n=WiFi.scanNetworks();
+ for(int i=0;i<n;i++){
+  Serial.println(WiFi.SSID(i));
+ }
+ delay(5000);
+}`
+},
+
+{
+name:"ESP8266 Web LED",
+board:"ESP8266",
+parts:"LED, resistor",
+wiring:"LED → D1 through resistor. Connect laptop to the same Wi-Fi.",
+instructions:"Enter your Wi-Fi credentials. Visit the IP printed in Serial Monitor.",
+code:`#include <ESP8266WiFi.h>
+#include <ESP8266WebServer.h>
+ESP8266WebServer server(80);
+void setup(){
+ pinMode(D1,OUTPUT);
+ WiFi.begin("YOUR_WIFI","YOUR_PASSWORD");
+ while(WiFi.status()!=WL_CONNECTED) delay(300);
+ server.on("/on",[]{
+  digitalWrite(D1,HIGH);
+  server.send(200,"text/plain","ON");
+ });
+ server.on("/off",[]{
+  digitalWrite(D1,LOW);
+  server.send(200,"text/plain","OFF");
+ });
+ server.begin();
+ Serial.begin(115200);
+ Serial.println(WiFi.localIP());
+}
+void loop(){server.handleClient();}`
+},
+
+{
+name:"ESP8266 PWM LED",
+board:"ESP8266",
+parts:"LED, resistor",
+wiring:"LED → D2 through resistor. Cathode → GND.",
+instructions:"Brightness changes using analogWrite.",
+code:`void setup(){
+ pinMode(D2,OUTPUT);
+ analogWriteRange(1023);
+}
+void loop(){
+ for(int i=0;i<=1023;i+=10){
+  analogWrite(D2,i);delay(10);
+ }
+ for(int i=1023;i>=0;i-=10){
+  analogWrite(D2,i);delay(10);
+ }
+}`
+},
+
+{
+name:"ESP8266 Servo",
+board:"ESP8266",
+parts:"Servo, regulated 5V supply",
+wiring:"Signal → D5. Red → regulated 5V. Brown → GND. Common ground.",
+instructions:"Install ESP8266Servo library. Use an external servo supply.",
+code:`#include <Servo.h>
+Servo s;
+void setup(){s.attach(D5);}
+void loop(){
+ s.write(0);delay(1000);
+ s.write(90);delay(1000);
+ s.write(180);delay(1000);
+}`
+},
+
+{
+name:"ESP8266 Ultrasonic Sensor",
+board:"ESP8266",
+parts:"HC-SR04",
+wiring:"TRIG → D1. ECHO → D2 through a voltage divider. VCC → 5V, GND → GND.",
+instructions:"Use a voltage divider to protect the ESP8266 input.",
+code:`#define TRIG D1
+#define ECHO D2
+void setup(){
+ Serial.begin(115200);
+ pinMode(TRIG,OUTPUT);
+ pinMode(ECHO,INPUT);
+}
+void loop(){
+ digitalWrite(TRIG,LOW);
+ delayMicroseconds(2);
+ digitalWrite(TRIG,HIGH);
+ delayMicroseconds(10);
+ digitalWrite(TRIG,LOW);
+ long t=pulseIn(ECHO,HIGH,30000);
+ Serial.println(t*0.0343/2);
+ delay(200);
+}`
+},
+
+{
+name:"L298N Two-Motor Test",
+board:"ESP32",
+parts:"L298N, two DC motors, suitable motor supply",
+wiring:"ENA → GPIO 4, IN1 → GPIO 6, IN2 → GPIO 7. OUT1/OUT2 → motor. Common GND.",
+instructions:"Use a motor supply compatible with the motor and driver. Raise wheels before testing.",
+code:`#define ENA 4
+#define IN1 6
+#define IN2 7
+void setup(){
+ pinMode(ENA,OUTPUT);
+ pinMode(IN1,OUTPUT);
+ pinMode(IN2,OUTPUT);
+}
+void loop(){
+ digitalWrite(IN1,HIGH);
+ digitalWrite(IN2,LOW);
+ analogWrite(ENA,150);
+ delay(2000);
+ analogWrite(ENA,0);
+ delay(1000);
+ digitalWrite(IN1,LOW);
+ digitalWrite(IN2,HIGH);
+ analogWrite(ENA,150);
+ delay(2000);
+ analogWrite(ENA,0);
+ delay(1000);
+}`
+},
+
+{
+name:"Robo Soccer Kicker Servo",
+board:"ESP32-S3",
+parts:"MG90S servo, regulated 5V supply",
+wiring:"Signal → GPIO 10. Red → regulated 5V. Brown → common GND.",
+instructions:"Install ESP32Servo. Adjust the two angles to match your kicker mechanism.",
+code:`#include <ESP32Servo.h>
+Servo kicker;
+void setup(){
+ kicker.attach(10);
+ kicker.write(15);
+}
+void loop(){
+ kicker.write(100);
+ delay(350);
+ kicker.write(15);
+ delay(1500);
+}`
+},
+
+{
+name:"ESP32-S3 Robot Motor Direction",
+board:"ESP32-S3",
+parts:"L298N and two DC motors",
+wiring:"ENA → GPIO 4, IN1 → GPIO 6, IN2 → GPIO 7. OUT1/OUT2 → motor. Common GND.",
+instructions:"Test with wheels raised. Use a suitable motor supply and check driver current ratings.",
+code:`#define ENA 4
+#define IN1 6
+#define IN2 7
+void setup(){
+ pinMode(ENA,OUTPUT);
+ pinMode(IN1,OUTPUT);
+ pinMode(IN2,OUTPUT);
+}
+void loop(){
+ digitalWrite(IN1,HIGH);
+ digitalWrite(IN2,LOW);
+ analogWrite(ENA,150);
+ delay(1500);
+ digitalWrite(IN1,LOW);
+ digitalWrite(IN2,HIGH);
+ delay(1500);
+ analogWrite(ENA,0);
+ delay(1000);
+}`
+}
+
+];
+
+let activeBoard="All";
+
+function filterBoard(board){
+ activeBoard=board;
+ render();
+}
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const root=document.getElementById("projects");
+ root.innerHTML="";
+
+ const filtered=projects.filter(p=>
+ (activeBoard==="All"||p.board==="All"||p.board===activeBoard)&&
+ (p.name.toLowerCase().includes(q)||
+ p.parts.toLowerCase().includes(q)||
+ p.board.toLowerCase().includes(q))
+ );
+
+ filtered.forEach((p,i)=>{
+ const card=document.createElement("div");
+ card.className="card";
+ card.innerHTML=`
+ <span class="tag">${p.board} | PROJECT ${projects.indexOf(p)+1}</span>
+ <h2>${p.name}</h2>
+ <p><b>Components:</b> ${p.parts}</p>
+ <details>
+ <summary>🔌 Wiring instructions</summary>
+ <p class="wiring">${p.wiring}</p>
+ </details>
+ <details>
+ <summary>📘 How to build</summary>
+ <p class="wiring">${p.instructions}</p>
+ </details>
+ <details>
+ <summary>💻 Arduino code</summary>
+ <pre class="code">${escapeHTML(p.code)}</pre>
+ <button class="copy">Copy code</button>
+ </details>`;
+ const btn=card.querySelector(".copy");
+ btn.addEventListener("click",()=>{
+ navigator.clipboard.writeText(p.code);
+ btn.textContent="Copied!";
+ setTimeout(()=>btn.textContent="Copy code",1200);
+ });
+ root.appendChild(card);
+ });
+
+ if(!filtered.length){
+ root.innerHTML="<p>No projects found. Try another search.</p>";
+ }
+}
+
+function escapeHTML(str){
+ return str.replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+render();
+</script>
+</body>
+</html>
